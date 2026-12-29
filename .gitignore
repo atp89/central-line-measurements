@@ -1,0 +1,8 @@
+.lake/
+__pycache__/
+*.pyc
+*.aux
+*.out
+/CentralLines.log
+/checks/rank.so
+/checks/eliminate

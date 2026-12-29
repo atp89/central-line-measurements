@@ -1,0 +1,815 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=28mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{RGB}{19,54,78}
+\definecolor{sea}{RGB}{0,101,104}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,pdfauthor={Amos Poznanski},pdftitle={Sharp local tests for rotation near Newtonian central lines}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Newtonian central lines}}
+\fancyhead[R]{\small\color{ink}A.\ Poznanski}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\renewcommand{\labelitemi}{\(\bullet\)}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\V}{V_{\!*}}
+\newcommand{\Vr}{V_{\rm rot}}
+\newcommand{\D}{\Delta}
+\newcommand{\de}{\delta}
+\newcommand{\vv}{\Vert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{sea}\small\textsf{CELESTIAL MECHANICS \quad / \quad RESEARCH MANUSCRIPT \hfill 29 DECEMBER 2026}}
+\par\vspace{7pt}
+\noindent{\color{ink}\LARGE\bfseries Sharp local tests for rotation near\\[3pt]Newtonian central lines\par}
+\vspace{6pt}
+\noindent{\large Amos Poznanski}\par
+\vspace{5pt}
+\noindent{\color{sea}\rule{\linewidth}{0.8pt}}
+\begin{abstract}
+\noindent
+Consider a planar Newtonian configuration near a specified collinear relative
+equilibrium. The positions are known. How many individual derivatives of half
+squared distances, of orders one through four, certify a small instantaneous
+rotation residual? With a finite speed cap above reference rotation the sharp
+answer is $2N-1$ or $2N$. A finite family of quadratic systems determines
+which count applies, including at the threshold. A single list fixed throughout
+the neighborhood instead costs exactly $4N-6$. For three bodies we classify
+the exceptions that need only five readings at arbitrarily large speed, prove
+an estimate uniform over all velocities there, and compute the exact threshold
+for symmetric masses. We construct two four-body exceptions for every finite
+cap and prove a restriction on such constructions for $N\ge5$. An exact
+enumeration gives a six-body line requiring twelve readings for sufficiently
+large caps. The proofs combine analysis, finite algebraic certificates and a
+Lean formalization of specified algebraic results.
+\end{abstract}
+
+\section{Problem and results}
+A rigidly rotating configuration has constant mutual distances. The converse
+problem for selected distances along an orbit motivates work on partially
+rigid motions \cite{moeckel1,moeckel2}. Here the data concern one instant.
+We ask for a uniform error bound against the zero readings of rotation.
+This differs also from reconstructing a general state from an output history
+as in nonlinear observability \cite{krener}. The two senses of rotation may
+remain indistinguishable.
+
+Let $N=n+1\ge3$, label the bodies $0,\ldots,n$ and fix positive masses.
+In units with gravitational constant and reference angular speed one, write
+\[
+ a_i(q)=\sum_{j\ne i}m_j\frac{q_j-q_i}{|q_j-q_i|^3},\qquad
+ q_*=(x,0),\qquad x_0<\cdots<x_n,\qquad a(q_*)=-q_* .
+\]
+Positions and velocities are mass centered. A neighborhood is open in the
+space of centered planar configurations. It permits both axial displacements
+and changes in height. It may be shrunk to avoid collisions. Write
+$\D_{ij}u=u_j-u_i$, $\D_i=\D_{i,i+1}$, and $J$ for a positive quarter turn.
+Use a specified adjacent gap, initially gap 0, to fit the spin. With the
+maximum of the site Euclidean lengths as norm, set
+\begin{equation}\label{res}
+ \omega=\frac{\D_0v\cdot J\D_0 q}{|\D_0 q|^2},\qquad
+ E=v-\omega Jq,\qquad F=a(q)+\omega^2q,\qquad
+ s=\max(\vv E\vv_\infty,\vv F\vv_\infty).
+\end{equation}
+The zero set consists of relative-equilibrium launches. Indeed the two
+equalities give the initial data and acceleration of an exact uniform
+rotation, and equivariance and uniqueness give the orbit.
+
+A reading is one scalar $H_{ij}^{(k)}(0)$ along the Newtonian solution, where
+$H_{ij}=|q_j-q_i|^2/2$ and $1\le k\le4$. A selector may use the positions,
+masses and cap to choose a list before seeing any velocities or readings.
+No continuity of this choice is assumed. The cost is its maximum length.
+For a cap $V>\Vr=\max_i|x_i|$, require common constants $C,\de_0>0$ and
+one neighborhood such that
+\begin{equation}\label{estimate}
+ \vv v\vv_\infty\le V,\quad
+ \de=\max_{\text{selected}}|H_{ij}^{(k)}(0)|\le\de_0
+ \quad\Longrightarrow\quad s\le C\de.
+\end{equation}
+An empty maximum is taken to be zero. In the unrestricted problem the first
+condition is removed. All constants must then be independent of velocity.
+We charge neither for computation on the positions nor for the fitted spin,
+which defines the error to be certified and is never supplied to the selector.
+The estimate concerns the initial residual only.
+
+At the line write a vertical velocity as $(0,y)$ with $\sum_i m_i y_i=0$.
+An \emph{even panel} is a set of $n$ readings of orders two and four.
+It is \emph{regular} if their differential in $y$ at $y=x$ is invertible
+on the centered subspace. A \emph{rival} is a common vertical zero other
+than $x,-x$. Define
+\begin{equation}\label{tau}
+ b(P)=\min_{\text{rivals of }P}\vv y\vv_\infty,\qquad
+ \min\varnothing=+\infty,\qquad \V=\max_{P\ {\rm regular}} b(P).
+\end{equation}
+
+\begin{theorem}[Sharp count]\label{main}
+One has $\V>\Vr$. For every finite $V>\Vr$ the minimum cost is
+\[
+ \boxed{\quad 2N-1\text{ if }V<\V,\qquad 2N\text{ if }V\ge\V .\quad}
+\]
+Without a speed bound the cost is at most $2N$ and at least $2N-1$.
+It is $2N$ if $\V$ is finite.
+If the same list must be used at every configuration, the sharp cost
+is $4N-6$, both with and without the cap.
+\end{theorem}
+
+Sections \ref{three}--\ref{escape} settle the unrestricted problem for every
+triple. Sections \ref{four} and \ref{six} give examples on opposite sides of
+the finite-cap criterion. Existence of a panel without rivals does not by
+itself provide compactness for nearby data. We leave the general unrestricted
+implication at $\V=\infty$ open.
+
+\section{Force identities and lower bounds}\label{basic}
+Define $(M(q)u)_i=\sum_{j\ne i}m_j(u_i-u_j)/|q_j-q_i|^3$,
+$M=M(q_*)$. Then $Mx=x$. The operator is self-adjoint in
+$\ip{u}{v}=\sum_i m_i u_i v_i$, preserves centering, and
+\[
+ \ip{u}{Mu}=\sum_{i<j}m_im_j(u_i-u_j)^2/|x_i-x_j|^3\ge0 .
+\]
+The two blocks of $\dd a(q_*)$ are $2M,-M$.
+We record the needed eigenvalue fact directly. For context on central
+configuration spectra see \cite{albouy}.
+
+\begin{lemma}\label{simplicity}
+The eigenspace of $M$ at one is $\R x$.
+\end{lemma}
+\begin{proof}
+For $My=y$, subtract from $y$ the vector $cx$, with
+$c=\max_i\D_i y/\D_i x$. The result $z$ is nonincreasing with
+$z_i=z_{i+1}$ for some $i$. In $(Mz)_{i+1}-(Mz)_i$ the two mutual terms
+vanish. A site to the left has $z_k\ge z_i$ and its inverse distance
+weight decreases. A site to the right has $z_k\le z_i$ and its weight
+increases. Each contribution is nonnegative, strictly positive if
+$z_k\ne z_i$. Their sum is zero, so $z$ is constant and $Mz=z$ gives $z=0$.
+\end{proof}
+
+For a vertical launch set
+\[
+ P_i(y)=\sum_{k\ne i}\frac{m_k(y_k-y_i)^2}
+ {(x_k-x_i)|x_k-x_i|^3}.
+\]
+For a pair write $\D=\D_{ij}$ and $d=\D x>0$. Reflection about the
+line followed by time reversal fixes such a launch, so the odd readings
+vanish. The jerk is $(0,-My)$ and the axial snap is $-2x-3P(y)$.
+Indeed for a relative vector $r$ the inverse cube has zero first derivative
+and second derivative $-3(|\dot r|^2+r\cdot\ddot r)/|r|^5$ at this launch.
+Using $H^{(4)}=3|\D a|^2+4\D v\cdot\D\dot a+\D q\cdot\D\ddot a$ gives
+\begin{equation}\label{jets}
+ H''=(\D y)^2-d^2,\qquad
+ H^{(4)}=d^2-4\D y\,\D My-3d\,\D P(y).
+\end{equation}
+Normalize to $Q_2=1+H''/d^2$ and $Q_4=1-H^{(4)}/d^2$.
+Both are homogeneous quadratics, with target one. The second readings
+of a tree are regular by incidence rank. Thus the maximum in \eqref{tau}
+is over a nonempty finite set. Regularity isolates both rotations. If
+rivals exist, a compact speed sublevel containing one of them consequently
+contains a minimum.
+
+To see strict slack, relabel and rotate so $x_n=\Vr$. Take the star
+of seconds at 0. After reversal fix $y_n-y_0=x_n-x_0$. Every nonempty
+set $D$ of flipped interior signs increases $y_n$ above $x_n$ by
+$2\sum_{k\in D}m_k(x_k-x_0)/\sum_i m_i$ upon centering. This proves $\V>\Vr$.
+
+\subsection{Selectors that may jump}
+Change the height of one interior site by $\epsilon$ and recenter. Vary all
+$2n$ velocity coordinates at the positive rotation. The differential of
+$(E,F)$ is injective on these $2n+1$ variables. The height component of
+$\dd F$ is $(I-M)$ on that displacement. Its endpoint heights agree, so
+Lemma \ref{simplicity} detects it. The axial component then detects the
+spin change and $\dd E$ detects the velocity change.
+
+Along a sequence $\epsilon\downarrow0$ one list recurs, since there are
+finitely many lists of bounded length. Its reading differential on this
+slice must be injective. For a kernel vector $(b,w)$ with $b\ne0$, perturb
+velocity by $\epsilon w/b$. For $b=0$ use $\sqrt{\epsilon}\,w$.
+In either case Taylor expansion gives $\de=o(s)$ with $s>0$ and
+$\de\to0$, contradicting \eqref{estimate}. There is slack at the reference
+velocity. Thus $2n+1$ readings are necessary.
+
+At equality the reflection and time reversal symmetry splits these
+variables into $n+1$ odd ones (height and axial velocity) and $n$ even ones
+(vertical velocity). Each reading has the parity of its order. Injectivity
+forces exactly $n$ even rows and these form a regular panel. If it has
+a rival of speed $\le V$, keep that centered velocity \emph{unchanged}
+on the same sequence of geometries. All readings tend to zero while
+$s$ tends to a strictly positive value. This argument includes a rival
+exactly at $V$. It proves the lower bounds for selectable lists.
+
+\subsection{A fixed list}
+Freeze the entire first gap vector and vary the remaining $2(n-1)$
+geometry coordinates and all $2n$ velocity coordinates. If $\dd F=0$
+for position variation $(g,h)$ and spin variation $\xi$, then
+\[
+ (I+2M)g+2\xi x=0,\qquad (I-M)h=0.
+\]
+Thus $g=-2\xi x/3$ and $h\in\R x$. Freezing the gap forces both to
+vanish and $\xi=0$. Now $\dd E=0$ forces zero velocity variation.
+For a fixed list every direction of this slice is available, so its
+differential must be injective by the same Taylor argument. This requires
+$4n-2$ rows, in fact $2n-1$ of each parity.
+
+\section{Constructing the tests}\label{construct}
+\begin{lemma}[Star test]\label{star}
+Fix any adjacent $i,j=i+1$. On the reference line, the path first
+readings, the star seconds centered at $i$, and the fourth of $ij$
+have only the two rotating zeros.
+\end{lemma}
+\begin{proof}
+The firsts force vertical velocity. Set $y_j-y_i=d$ by reversal.
+For each flipped star edge $ik$, put $a=x_k-x_i$, $b=x_k-x_j$,
+$A=|a|^{-3}$, $B=|b|^{-3}$. Its change of $y_k$ relative to the reference
+is $-2a$ in the gauge fixing $y_i$. In \eqref{jets} the change of
+$\D My$ is $2m_k a(B-A)$. Only the $j$ end contributes to the change
+of $\D P$, since $(-a-d)^2-b^2=4ad$. The change of $H^{(4)}_{ij}$
+divided by $m_k d$ is
+\[
+ 8a(A-B)-12d(a/b)B<0.
+\]
+The two signed separations have the same sign and $a(A-B)<0$ on
+either exterior side. The contributions add since the velocities of
+the observed endpoints stay fixed. No nonempty set of flips can give zero.
+\end{proof}
+
+\subsection{Choice from positions}
+Work in axes making the first gap horizontal and pointing right. Set
+\[
+ \lambda=-\D_0 a_x/\D_0 q_x,\qquad A=a+\lambda q,\qquad
+ K=(\lambda I-M(q))A_x .
+\]
+Compare the $2n$ scores $|\D_i A_y|$ and $|\D_i K|$ on the path,
+breaking ties in a fixed order. Always read the $n$ path firsts.
+\begin{itemize}
+\item For a winning transverse score $|\D_i A_y|$, add the third of gap $i$.
+For finite $V<\V$ use also a regular panel with $b(P)>V$.
+Otherwise use the $n$ path seconds and the endpoint chord second.
+\item For a winning axial score $|\D_i K|$, add the $n$ star seconds at
+$i$ and the fourth of gap $i$.
+\end{itemize}
+The extra chord on the path branch enforces equal signs at the line,
+since the absolute sum of signed gaps equals the sum of their lengths
+only with equal signs. On the other branch use Lemma \ref{star}.
+Any connected tree of small seconds bounds the velocities near the line,
+by $H''=|\D v|^2+\D q\cdot\D a$ and centering. The only other panel
+above is used under a finite cap.
+
+\subsection{A uniform argument near rotation}
+Failure of \eqref{estimate} would give $q\to q_*$, $\de\to0$, $s>0$
+and $\de/s\to0$, by shrinking neighborhoods and thresholds and increasing
+$C$. Pass to a subsequence with a fixed branch, fixed readings and convergent
+velocities. The preceding zero tests imply a rotating limit. By velocity
+reversal take $\omega\to1$. In particular $s\to0$.
+In the frame rotating at the constant fitted spin of each launch,
+the first four position derivatives are
+\[
+ E,\quad G=F-2\omega JE,\quad T=LE-2\omega JG,\quad
+ U=LG+\dd^2a[E,E]-2\omega JT,\qquad L=\dd a+\omega^2 I.
+\]
+These follow by differentiating the autonomous rotating-frame equation.
+All are $O(s)$. Divide them and $F$ by $s$ and take limits, retaining
+the letters. In each rescaled reading only the reference separation
+dotted with the matching derivative difference survives. Thus the
+firsts force $E=(0,u)$ by centering, and the fit gives $\D_0 u=0$.
+Writing $F=(f,b)$, the limits obey
+\begin{equation}\label{lin}
+ G_x=f+2u,\quad G_y=b,\quad T_x=2b,\quad
+ U_x=(2M-3I)G_x+2(I-M)u .
+\end{equation}
+All these arrays are centered. Also $\ip{x}{b}=0$ by dividing
+$\sum_i m_i q_i\times F_i=0$ by $s$ and passing to the limit.
+The last identity before taking limits follows from central pair forces.
+
+Since $\lambda-\omega^2=-\D_0F_x/\D_0 q_x=O(s)$ before scaling,
+the limits of $A_y/s$ and $K/s$ are $b$ and $(I-M)f$.
+The extra axial multiple of $x$ is annihilated by $I-M$.
+A selected third makes the winning transverse difference zero in the limit.
+For an axial winner the star seconds force $G_x=0$. Now
+$U_x=-(I-M)f$ in \eqref{lin}, so the selected fourth also kills the
+winning difference. In either case all limiting scores vanish. Centering
+and Lemma \ref{simplicity} yield $b=0$, $f=cx$.
+
+Connected seconds now give $u=-cx/2$. For the general regular panel,
+consider instead the vertical velocity variation $u+cx/2$ at the fixed
+line. Its spin differential is $c/2$, because $\D_0u=0$. Its residual
+differentials are exactly $(0,u)$ and $(cx,0)$. Equations \eqref{lin}
+therefore give the same even rows as the limiting sequence. Their
+vanishing and regularity force $u+cx/2=0$. In both cases $\D_0u=0$
+gives $c=0$, contradicting the unit norm of the limiting residual pair.
+This proves all the selectable upper bounds.
+
+\subsection{The matching fixed list}
+Take all firsts and seconds of the star at 0. Take the thirds and
+fourths on the same star except for edge $0n$. The count is $4n-2$.
+The connected firsts work just as on the path. Since $01$ is retained,
+Lemma \ref{star} excludes spurious limits. In \eqref{lin} the seconds
+give $G_x=0$ and the other rows give constancy on sites $0,\ldots,n-1$
+of both $b$ and $(I-M)f$. Both are centered and orthogonal to $x$,
+the latter by self-adjointness. For such an array with entries
+$a,\ldots,a,b'$ and total mass $\mathcal M$, we have
+\[
+ (\mathcal M-m_n)a+m_n b'=0,\qquad m_n x_n(b'-a)=0 .
+\]
+Since $x_n>0$, the array vanishes. The same final contradiction proves
+the fixed-list upper bound and completes Theorem \ref{main}.
+
+\section{The three-body classification}\label{three}
+Put the uncentered sites at $0,1,L=1+t$ with masses $(A,B,C)$,
+$t>0$. Choosing the first gap as length unit rescales masses by the
+inverse cube and speeds by the inverse first power of that gap.
+In the following equations the symbols for masses are in these units. The two acceleration differences give
+\begin{equation}\label{central}
+ A+B-(t^{-2}-L^{-2})C=1,\qquad
+ B+C-t^2(1-L^{-2})A=t^3 .
+\end{equation}
+\begin{theorem}[All triples]\label{triple}
+For positive masses satisfying \eqref{central}, $\V=\infty$ exactly when
+\begin{equation}\label{exceptions}
+ \boxed{\quad B=\frac{t^4(1+t)}{t^4+2t+3}
+ \quad\text{or}\quad B=\frac{t^2(1+t)}{3t^4+2t^3+1}.\quad}
+\end{equation}
+Every gap ratio admits positive exceptional masses. In these cases
+five readings suffice uniformly over all velocities. In all other cases
+the unrestricted count is six.
+\end{theorem}
+
+\subsection{A two-form test}
+Modulo constants write $y=p x+z w$ with $w=(0,0,t)$. Center both
+basis vectors for computing speed. Every normalized form is
+$Q(a,b)=p^2+apz+bz^2$. Two forms $Q(a,b),Q(c,d)$ are regular precisely
+if $a\ne c$. At a rival $z\ne0$, subtraction gives
+$(a-c)p=(d-b)z$. Set
+\begin{equation}\label{two}
+ P=d-b,\quad Z=a-c,\qquad W=P^2+aPZ+bZ^2.
+\end{equation}
+The common value in direction $(P,Z)$ is $W$. A rival exists precisely
+when $W>0$, in which case the two rivals have coordinates
+$\pm(P,Z)/\sqrt W$. Their speed is at most $V$ exactly when
+$(x_iP+w_iZ)^2\le V^2W$ at every centered site. This gives a finite exact
+algorithm for every triple, including rational squared thresholds in
+rational data when finite.
+
+The seconds are $(p+cz)^2$ for $c=0,1,t/L$. Any two permit mixed
+signs. Paired with a fourth $p^2+2hpz+kz^2$, fix $p+cz=1$ by reversal.
+The equation reduces to
+\[
+ z\{2(h-c)+(c^2-2hc+k)z\}=0 .
+\]
+Regularity means $h\ne c$. Thus a rival is absent exactly when the fourth
+vanishes on the line $p=-cz$.
+
+For the outer fourth put $S=(A+C)/L^3$. Substitution in \eqref{jets}
+gives
+\[
+ h=\frac tL(2-S-B/t^3),\qquad
+ k=\frac{t^2}{L^2}\left(S+\frac{B(t-3)}{t^4}\right).
+\]
+The outer acceleration gives $S+B(1+t^{-2})/L=1$. Hence $k=0$ gives
+the first case of \eqref{exceptions}, and there
+$h=(t/L)(2t^4+t+3)/(t^4+2t+3)>0$. Reflecting and changing the
+length unit sends $(t,B)$ to $(1/t,B/t^3)$ and gives the second case.
+These are regular panels, consisting of a gap second and the outer fourth.
+
+\subsection{Exact exclusion of other cases}\label{chart}
+We give a finite polynomial proof. The coefficient expansion is supplied
+in \texttt{checks/asym.py}. Orient so $t\ge1$, set $u=t-1$ and write
+\[
+ a_0=L^2-t^2,\quad b_0=L^2-1,\quad F_0=L^4-a_0b_0,\quad
+ P_0=L^2+a_0t,\quad W_0=t^2L^2+a_0 .
+\]
+Solving \eqref{central} gives
+\[
+ B_0=P_0t^2/W_0,\qquad
+ A=P_0L^2(1-B/B_0)/F_0,\qquad C=t^3-B+t^2(1-L^{-2})A .
+\]
+Here $F_0>0$ and $A>0$ implies $v=B_0/B-1>0$. Conversely substitution
+of $B=B_0/(1+v)$ gives positive masses for $u\ge0,v>0$ by expansion
+over the positive denominator $D_0=F_0 W_0(1+v)$.
+In particular $B_0\ge1$ since $P_0t^2-W_0=(2t+1)(t^3-1)$.
+The second value in \eqref{exceptions} lies strictly between zero and one
+for $t\ge1$, proving existence in every shape after possible reflection.
+
+Index the fourths by $0,1,2$ for left, right, chord. Clear their
+coefficients $(h_i,k_i)$ by $D=D_0t^2L^6$, obtaining $(H_i,K_i)$.
+For reproducibility, for the observed pair let $e$ be its velocity slope
+and $s_{ik}=(y_k-y_i)/(x_k-x_i)$. Form
+\[
+ R_i=\sum_{k\ne i}\frac{\operatorname{sgn}(k-i)m_k}{(x_k-x_i)^2}
+             (3s_{ik}^2-4e s_{ik}).
+\]
+Then $Q_4=\D R/\D x$ by \eqref{jets}. Evaluate at $(p,z)=(1,0),(0,1),(1,1)$
+and polarize. For $c'=0,L,t$ check
+$L^2K_i-2Lc'H_i+(c')^2 D$.
+For either gap fourth all three expressions are positive. For the chord,
+the last is negative. The first two factor as positive polynomials
+times the corresponding numerator minus $B$ times denominator in
+\eqref{exceptions}, cleared by $D_0$. Positivity here follows from
+nonnegative coefficients in $u,v$ with a nonzero polynomial left at $u=0$.
+
+For two fourths put $X=H_i-H_j$, $Y=K_i-K_j$. The sign of $W$ in
+\eqref{two} is the sign of
+\[
+ D Y^2-4H_iXY+4K_iX^2 .
+\]
+For pairs $02,12$ the expansions have respectively 196 and 188 positive
+terms, no negative terms, and positive constants. For $01$ substitute
+$v=(1+s)/6$ or $v=1/[6(1+s)]$. In the second chart split at $s=2u$
+by $s=2u+y$ or $s=2u/(1+y)$, using nonnegative parameters. Clear denominators
+by their actual polynomial degree at each substitution. The three
+expansions have respectively 193, 199 and 194 positive terms, no negative
+terms, and a positive $u^2$ coefficient. For $u>0,s=0$ use the first chart.
+At $u=0$ the two unsplit charts have nonnegative coefficients and positive
+$s^2$ coefficient. Their common corner $v=1/6$ gives $X=0$, hence is
+singular. This covers all regular pairs. Section \ref{escape} completes
+the uniformity assertion of Theorem \ref{triple}.
+
+\section{The symmetric threshold}\label{sym}
+\begin{theorem}\label{pole}
+At $x=(-1,0,1)$ with mass ratio $r:1:r$, $r>0$, one has
+\[
+ \boxed{\quad \V(r)=\frac{\max\{2r^2+35r+24,\ 4r(r+4)\}}
+ {(2r+1)|r-8|}\quad(r\ne8),\qquad \V(8)=\infty .\quad}
+\]
+Only a gap second paired with the chord fourth attains the maximum.
+\end{theorem}
+\begin{proof}
+Write the masses as $(m,\ell,m)$, where $\ell=4/(r+4)$ and
+$m=4(1-\ell)$. Set $\gamma=\ell/(2m+\ell)$, so $0<\gamma\le\ell<1$.
+For increments $S+D,S-D$ the centered velocities are
+$-S-\gamma D,(1-\gamma)D,S-\gamma D$. Their norm is
+\[
+ \max\{|S|+\gamma|D|,\ (1-\gamma)|D|\}.
+\]
+In these coordinates \eqref{jets} gives the six forms
+\[
+ \begin{array}{lll}
+ G_\pm=(S\pm D)^2,& U=S^2,&\text{seconds},\\
+ A_\pm=S^2\pm\alpha SD+\beta D^2,& C=S^2-3\ell D^2,&\text{fourths},
+ \end{array}
+ \qquad \alpha=14\ell-12,\quad\beta=32-31\ell .
+\]
+For $G_+,C$ the only possible rival direction is
+$(-(1+3\ell),2)$, with common value $(1-3\ell)^2$. Replacing $D$ by
+$-D$ covers $G_-,C$. At $\ell=1/3$ no rival exists. Otherwise their speed
+is
+\[
+ W_{\max}=\frac{\max\{1+3\ell+2\gamma,2-2\gamma\}}{|1-3\ell|}>2+\gamma .
+\]
+For $\ell<1/3$ subtract $(2+\gamma)(1-3\ell)$ from the second numerator
+to get $6\ell+3\ell\gamma-3\gamma>0$. For $\ell>1/3$ subtract
+$(2+\gamma)(3\ell-1)$ from the first to get $3(1-\ell)(1+\gamma)>0$.
+
+For completeness the remaining pairs, up to reflection, are as follows.
+In each regular case the rival speed is at most $2+\gamma$.
+\begin{itemize}
+\item $G_+,G_-$ admit $(0,1)$. For $G_+,U$ take $(1,-2)$.
+The pair $U,C$ is singular.
+\item Pair $G_+$ with $A$ having cross coefficient $a=\pm\alpha$.
+Choose $S+D=1$. The second root solves
+$(33-31\ell-a)S=31(1-\ell)$. The multiplier is
+$45(1-\ell)$ or $21-17\ell$, both positive. Thus $0\le S\le2$
+and $|D|\le1$. If $D=0$, then $a=2$, contrary to regularity.
+\item Pair $U$ with $A$. Take $S=1$, $D=-a/\beta$.
+Here $|a|\le2\beta$ and regularity excludes $a=0$. For $A_+,A_-$
+take $S=0$, $D=1/\sqrt\beta\le1$.
+\item Pair $C$ with $A$. The second direction satisfies
+$(32-28\ell)D=-aS$. Since $(32-28\ell)^2-4a^2=448(1-\ell)>0$,
+we have $|D|<|S|/2$. Its chord value exceeds $S^2/4$, so it can be
+normalized and then $|S|\le2$, $|D|\le1$. Again $a\ne0$ by regularity.
+\end{itemize}
+These cases and the two maximizing pairs exhaust the fifteen choices.
+Substitution of $\ell$ and $\gamma=1/(2r+1)$ gives the formula.
+\end{proof}
+For instance $\V(1)=61/21$ and $\lim_{r\to8}|r-8|\V(r)=432/17$.
+The count thus changes at arbitrarily large finite speeds even with three
+bodies and reference rotation speed one.
+
+\section{Why high-speed launches cannot escape in the exceptional triples}\label{escape}
+Reflect and rescale to use the left gap second and outer fourth.
+We may fit the spin on this gap. On any bounded sequence of velocities
+the two possible fits are equivalent for the estimate, since their
+difference is bounded by a constant times $\vv E\vv_\infty$ for either
+fit, and the difference of the squares then has the same bound. The
+boundedness argument below uses no fitted spin.
+
+Use only $|\D_0 A_y|$ for the transverse score in Section \ref{construct},
+retaining both axial scores. In the transverse branch take the two firsts,
+the left second and third, and the chord fourth. The axial branch is
+unchanged. For bounded limiting sequences the proof of Section
+\ref{construct} still applies. Indeed $\D_0 b=0$, centering and
+$\ip{x}{b}=0$ force $b=0$ by the endpoint calculation there.
+
+It remains to exclude an unbounded sequence with $\de\to0$, $q\to q_*$.
+Only the transverse branch needs attention. Write the gaps as $(R,0)$,
+$(S,\eta)$, with $R\to1$, $S\to t$, $\eta\to0$. On this branch
+$|\D_i K|\le|\D_0 A_y|=O(|\eta|)$ by smoothness and vanishing of the
+transverse score on a line. We claim
+\begin{equation}\label{aspect}
+ S-tR=O(|\eta|).
+\end{equation}
+At $q_*$ the field $A$ vanishes. Modulo $\R x$ in the centered axial
+space, the derivative of $K$ with respect to $S$ is
+$(I-M)(I+2M)$ on the centered last-site displacement. The derivative
+of $\lambda$ contributes only a multiple of $x$ before applying $I-M$.
+The displacement is nonzero modulo $x$ since its first two entries agree.
+Both operators are invertible on the quotient by Lemma \ref{simplicity}
+and positivity of $M$. Hence some $\D_i K$ has nonzero $S$ derivative.
+It vanishes along $(R,tR,0)$ by scaling. Compare first to $(R,S,0)$
+with error $O(|\eta|)$ and then apply the mean value theorem in $S$,
+where the derivative stays bounded away from zero. This proves \eqref{aspect}.
+
+The first two readings on gap 0 bound its relative velocity and give
+a subsequential limit $(0,a)$ with $a=\pm1$. Express the other gap velocity as
+\[
+ w(-\eta,S)+z(S,\eta),\qquad z=O(\de).
+\]
+Unbounded centered speeds would allow $|w|\to\infty$. Write $m_2$ for the
+third mass and $\rho_{ij}=|\D_{ij}q|$. In the left third the coefficient
+of $w$ is
+\[
+ m_2 R\eta\left[-\rho_{12}^{-3}+
+ \left(1-\frac{3R(R+S)}{\rho_{02}^2}\right)\rho_{02}^{-3}\right].
+\]
+Indeed $H'''=3\D v\cdot\D a+\D q\cdot\D\dot a$, and the derivative of
+$r/|r|^3$ is $|r|^{-3}(I-3rr^\top/|r|^2)$. Only the last site's
+velocity changes in a relative gauge. The bracket tends to
+$-t^{-3}+(1-3/L)L^{-3}<0$. The part independent of $w$ tends to zero
+by vertical-launch symmetry. Consequently $\eta w\to0$.
+
+The outer fourth is $a_2 w^2+a_1w+a_0$ with bounded $a_0$. The coefficient
+$a_2$ depends smoothly only on position. At the line the $w$ direction
+is the null cut $p=0$, so $a_2=0$. Scaling positions and the direction
+by the same factor scales the quadratic velocity term in the fourth by
+the inverse factor. Thus $a_2=0$ on all $(R,tR,0)$ and \eqref{aspect}
+gives $a_2=O(|\eta|)$. At the limiting line the panel coordinates
+are $p=a$, $z_{\rm panel}=w-a$, whence $a_1\to-2L^2ha\ne0$ by Section
+\ref{three}. Dividing the reading by $w$ now gives a contradiction,
+since $a_2w\to0$. This supplies the missing compactness for one estimate
+over all velocities and completes Theorem \ref{triple}.
+
+\section{Four-body examples and a restriction in higher dimension}\label{four}
+\begin{proposition}\label{fourprop}
+There are two distinct symmetric four-body lines with $\V=\infty$,
+one using adjacent seconds and one using crossing seconds.
+Their cost is seven for every finite cap above rotation.
+\end{proposition}
+\begin{proof}
+Use positions $0,1,b=1+r,L=2+r$ with $0<r<1$, before centering.
+For $d=1$ or $d=b$ set $h=L-d$ and use masses $(e,f,f,e)$ with
+\[
+ \rho=\frac{L^3(3L-4h)}{h^4},\qquad
+ f=\frac{L}{2(1+b^{-2}+\rho/L^2)},\qquad e=\rho f.
+\]
+These are positive. The outer acceleration condition is automatic.
+The inner condition $f/r^2-e(1-b^{-2})=r/2$ reduces, after clearing
+nonzero factors, to the corresponding equation
+\begin{align*}
+ d=1:\quad &2r^8+6r^7-14r^6-77r^5-96r^4-15r^3+36r^2+13r+2=0,\\
+ d=b:\quad &3r^8+29r^7+114r^6+220r^5+204r^4+70r^3-r^2-3r-2=0 .
+\end{align*}
+The first changes sign on $(0.60,0.61)$, the second on $(0.27,0.28)$.
+Any such roots suffice. The accompanying exact real-root counts give one root
+each on $(0,1)$.
+
+Take seconds on the arms from $0$ to $d$ and $h$ to $L$, and the
+fourth from 0 to $L$ (here endpoints denote positions). Anchor velocity
+at 0, write $t$ for the velocity at $L$ and take the other velocities
+at $d,h$ to be $\sigma d,t-\tau d$. The seconds force
+$\sigma,\tau\in\{-1,1\}$. In the outer $Q_4$ the $t^2$ coefficient is
+\[
+ \frac{2}{L^2}\left(\frac e{L^3}+\frac{f(4h-3L)}{h^4}\right)=0 .
+\]
+For opposite signs reflection swaps the arms and changes the anchored
+$t$ to $-t$ while preserving the mixed branch, so the remaining form
+is constant. At $t=0$ it is $-6fd^2(1+b^{-4})/L<0$. For equal signs
+\eqref{jets} gives
+\[
+ Q_4=1+\frac{2(2-D)}L(\sigma t-L),\qquad D=2(e/L^3+f/h^3).
+\]
+For $h=b$ one has $1-D=2f(1-b^{-3})/L>0$. For $h=1$ the numerator
+of $2-D$ over $1+b^{-2}+L(3L-4)$ is $2+2/b^2+3L^2-5L>0$.
+Hence $t=\sigma L$ is forced. The two arm derivatives in the continuous
+arm coordinates are independent and the remaining slope is nonzero.
+Thus the panel is regular and has only the rotations. No uniform
+uncapped conclusion for these examples is used.
+\end{proof}
+
+\begin{proposition}\label{obstruction}
+For $N\ge5$, a regular panel of $N-2$ seconds and one fourth always
+has a rival. The same holds for any homogeneous quadratic in the last
+slot with target one and the same regularity at rotation.
+\end{proposition}
+\begin{proof}
+The second edges form a forest since a cycle gives dependent incidence
+rows. There are two components. Use their oriented edge slopes and one
+component offset $t$ as coordinates modulo translations, choosing $t=0$
+at the positive spin by taking the offset relative to its coherent value.
+The slopes are signs. With all signs positive the last equation, after
+subtracting one, is $ct^2+st=0$ with $s\ne0$ by regularity. If $c\ne0$
+use $t=-s/c$. If $c=0$ the offset slope is linear in the signs, since
+the original equation was quadratic and the offset square is absent.
+Flipping the first edge, the second, or both gives slopes
+$s-2a,s-2b,s-2a-2b$ for some $a,b$. The first two minus the third sum
+to $s$, so at least one is nonzero. Its affine equation has a real root.
+All three sign choices are mixed since there are at least three edges.
+For two edges the double flip is a coherent reversal, which explains
+the different four-body outcome.
+\end{proof}
+
+\section{An exact six-body obstruction}\label{six}
+\begin{theorem}\label{negative}
+Let $x_i=i-5/2$, $0\le i\le5$, and
+\[
+ m=\frac{(11808900,17269092,19785015,19785015,17269092,11808900)}
+ {10386142}.
+\]
+This central line has $\V<\infty$. Twelve readings are necessary and
+sufficient without a cap, and for every sufficiently large finite cap.
+\end{theorem}
+\begin{proof}
+Direct rational substitution gives $Mx=x$. We give the structural
+reductions first, followed by the finite verification. All matrices and
+polynomial coefficients used for decisions are exact.
+
+\paragraph{Panels containing seconds.}
+A regular panel with $k$ fourths has $5-k$ second edges forming a forest.
+For $k=0$ use mixed tree signs. For $1\le k\le4$ fix all forest slopes
+at $+1$. The remaining variables are the $k$ component offsets relative
+to the component containing 0. The remaining equations are a quadratic
+map $F\colon\R^k\to\R^k$ with a simple zero at the reference offsets,
+since the panel differential is invertible. Let $F_2$ be its homogeneous
+quadratic part. If $F_2$ has no nonzero real zero, then
+$|F_2(w)|\ge c|w|^2$ by compactness of the sphere. The straight homotopy
+from $F$ to $F_2$ is uniformly proper. Its degree modulo two is zero,
+since a nonzero regular value of the even map $F_2$ has a finite preimage
+in opposite pairs. A unique simple zero of $F$ would give degree one.
+This is the usual regular-value parity argument \cite{milnor}, applied
+on a sufficiently large ball with no boundary zeros throughout the
+homotopy. The additional zero cannot be the reverse rotation, since
+a second edge has positive slope.
+
+For each panel we certify the hypothesis by spanning all degree $k+1$
+monomials with the $k$ leading quadrics multiplied by monomials of degree
+$k-1$. Indeed the pure powers alone then exclude a nonzero zero. The
+integer matrix after clearing denominators has full column rank modulo
+$1000003$, hence over $\mathbb Q$. In increment coordinates the offset
+column of a component $U$ is $(1_{i+1\in U}-1_{i\in U})_{i=0}^4$.
+This specifies the substitution without solving any nonlinear system.
+
+\paragraph{Panels of fourths.}
+Write $Q_i$ for their five normalized quadratics. If
+$D=\sum_i w_i Q_i$ is positive definite with $\sum_i w_i>0$, consider
+\[
+ [z]\longmapsto ((Q_i-Q_0)(z)/D(z))_{i=1}^4
+ \quad\text{on }\mathbb{RP}^4 .
+\]
+Its zero at rotation is simple. Indeed the four row differences are
+independent by regularity and annihilate exactly the radial line.
+The map has compact image, hence degree zero modulo two by a value
+outside the image. A second zero is forced. Its common value is
+$D(z)/\sum_i w_i>0$, so it rescales to a rival. The supplied integer
+weight certificates are checked by positive leading principal minors
+over the rationals. A failed search for these weights is never used as
+a proof of nonexistence.
+
+\begin{table}[ht]
+\centering\small
+\caption{All five-element subsets of the 30 even channels. Each entry counts
+labeled panels.}\label{tab:six}
+\begin{tabular}{rrrrl}
+\toprule
+Fourths & Total & Singular & Regular & Verification of regular panels\\
+\midrule
+0&3,003&1,707&1,296&Tree signs\\
+1&20,475&5,169&15,306&Full span\\
+2&47,775&2,647&45,128&Full span\\
+3&47,775&2,427&45,348&Full span\\
+4&20,475&4,419&16,056&Full span\\
+5&3,003&1,707&1,296&1,166 definite, 130 by elimination\\
+\midrule
+All&142,506&18,076&124,430&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The final 130.}
+Reflection leaves 10 panels fixed and gives 70 representatives.
+In the five successive vertical increments $z$ use the chart
+$\ell(z)=z_0-3z_1+5z_2-7z_3+11z_4=1$. The rotating direction lies
+in this chart since $\ell(\mathbf1)=7$. Substitute for $z_0$ in
+$Q_i-Q_0=0$ for $1\le i\le4$. Multiply by all monomials of degrees
+zero through three in the four remaining variables. Exact elimination
+in descending degree gives 140 rows, 126 columns and 16 free monomials,
+all of degree at most four, for each representative. Thus every degree
+five monomial reduces to lower degree, and multiplication and induction
+reduce every higher monomial. The degree five leading relations also
+exclude a projective zero on $\ell=0$.
+
+For a separate dimension check, reduce products of a free monomial with
+each coordinate. The four resulting rational multiplication matrices
+commute, satisfy all four relations and send the unit vector for 1 to
+the prescribed basis vector under each basis monomial. Thus the quotient
+acts cyclically onto a 16-dimensional space and has dimension exactly
+16. The checker verifies the original row identities as well.
+
+Compute the degree 16 characteristic polynomial of multiplication by
+a positive integer multiple of $Q_0$. Each has nonzero constant and
+a square-free reduction of unchanged degree at a verified prime, so has
+distinct complex roots. Its one-dimensional eigenlines are invariant
+under every coordinate matrix by commutation. Their coordinate eigenvalues
+satisfy all four equations and yield distinct points since $Q_0$ separates
+them. Conversely every point gives a character by evaluation, hence a
+corresponding eigenvalue. A real eigenvalue yields a real point by
+conjugation and simplicity.
+
+For the obstruction alone there is a shorter final check. The file
+\texttt{brackets.csv} supplies two disjoint open intervals in the positive
+half-line for each of the 70 polynomials. Direct integer evaluation after
+clearing the positive endpoint denominators gives opposite signs at the
+two ends of each interval. Thus each chart has at least two distinct
+positive levels without using a full real-root count.
+
+To count positive roots for coefficients $c_j$ in ascending order, map
+$x=y/(1-y)$ and multiply by $(1-y)^{16}$. The Bernstein coefficients
+are $c_j/\binom{16}{j}$. Discard zero entries when counting sign changes.
+Zero or one change is decisive by Descartes' rule. Otherwise bisect by
+successive averaging, count a midpoint root once and recurse on the
+two open halves. The code clears positive common factors at each step.
+Apply the same procedure to the negated variable for negative roots.
+Every subdivision terminates in the supplied run.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Positive directions &2&4&5&6&7&8&9&10&11&13\\
+Labeled panels &2&7&18&51&15&4&7&12&10&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus each has at least two positive directions. One is rotation, and
+each other one gives two rivals. The total is 1,560 rivals counted
+with panel multiplicity for these 130 panels alone.
+Table \ref{tab:six} exhausts the possibilities. Each regular panel now has
+a finite-speed rival. Since the family is finite, Theorem \ref{main}
+applies. This argument does not evaluate the least sufficient cap.
+\end{proof}
+
+\section{Verification and scope}\label{verify}
+The paper separates the finite-cap threshold from uniformity at infinite
+speed. The latter is proved for triples by Section \ref{escape} and for
+the six-body obstruction by the finite witness for every regular panel.
+The two four-body constructions prove the finite-cap assertion. A
+classification of arbitrary central lines with no rival for some regular
+panel remains open.
+
+The Lean 4 development uses only \texttt{Init}. Its central theorems
+\texttt{cappedPair} and \texttt{symmetricClassification} prove the exact
+two-form cap criterion and the exceptional locus among the six explicit
+symmetric quadratics. Where needed, the ordered field is assumed to admit
+an inverse square root in the sense that $xw^2=1$ has a solution
+for $x>0$. Other targets cover the cut, the cleared exceptional equation,
+the sign and offset arguments, comparison inequalities and rescaling from
+two positive levels. The file \texttt{VERIFICATION.md} maps each target to
+the text. The differential and compactness arguments, the topological
+parity arguments and the large finite computations are outside this
+formalization. The detailed proof of Theorem \ref{negative} depends on
+the supplied exact computations.
+
+\paragraph{Reproducibility.}
+From the repository root, run \texttt{lake build} and
+\texttt{lake comparator} for the formal component. Run
+\texttt{bash checks/run.sh} for the exact tables and
+\texttt{python3 checks/brackets.py} for the endpoint signs.
+Use \texttt{python3 checks/fixed.py} for independent first-variation tests.
+The latter tests are diagnostics. They do not replace the proof for all
+$N$. The accompanying code states all input masses, coordinates, chart
+choices and rational weights. No learned ranking is required.
+
+\paragraph{Provenance.}
+Amos Poznanski directed the research. The QFON experiments motivated
+the study of derivative panels. OpenAI Codex assisted with analysis,
+proofs, Lean code, symbolic checks and manuscript preparation. The
+classification and its proofs are analytical and computer-assisted
+results. No claim of independent discovery by a trained model is made.
+
+\begin{thebibliography}{9}
+\bibitem{albouy} A. Albouy and J. Sun.
+\emph{On the eigenvalues of a central configuration}.
+\arx{2512.00661}.
+\bibitem{krener} A. J. Krener and K. Ide.
+\href{https://www.math.ucdavis.edu/~krener/101-125/125.CDC09.pdf}{\emph{Measures of unobservability}}.
+IEEE Conference on Decision and Control, 2009.
+\bibitem{milnor} J. W. Milnor. \emph{Topology from the Differentiable Viewpoint}.
+University Press of Virginia, 1965, Section 4.
+\bibitem{moeckel1} R. Moeckel. \emph{Partially rigid motions in the
+$n$-body problem}. \arx{2407.17812}.
+\bibitem{moeckel2} R. Moeckel. \emph{Partially rigid motions in the
+planar three-body problem}. \arx{2506.13570}.
+\end{thebibliography}
+\end{document}

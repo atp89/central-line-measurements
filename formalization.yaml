@@ -1,0 +1,167 @@
+version: "v0.4"
+project:
+  name: "Quadratic tests for rotation near Newtonian central lines"
+  description: >-
+    We characterize real competitors for a pair of normalized quadratic
+    distance-derivative readings, including an inclusive velocity cap.
+    For the six explicit quadratics of a symmetric triple a regular pair
+    has no competitor exactly at endpoint-to-middle mass ratio eight.
+    Other statements concern additional reductions in the accompanying paper.
+    This is the substantive Lean development of these results.
+  authors: ["Amos Poznanski"]
+  responsible_maintainers: ["Amos Poznanski"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.DS, math.CA]
+  msc2020: ["70F10", "70F15", "14P10", "93B07"]
+sources:
+  - title: "Sharp local tests for rotation near Newtonian central lines"
+    type: paper
+    authors: ["Amos Poznanski"]
+    location: "CentralLines.pdf and manuscript/CentralLines.tex in this repository"
+    relationship: formalizes
+    note: >-
+      Original research manuscript accompanying this development. The
+      comparison targets are the algebraic statements listed below.
+      No independent priority or peer review is asserted.
+related_formalizations: []
+status:
+  scope: >-
+    Twenty named algebraic statements in the CentralLine namespace.
+    Thirty-two proved theorems in the Solution module including supporting
+    results. Challenge placeholders are excluded from proof counts.
+    The manuscript gives the separate analytic and computational arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.36.0 with Init, grind, Lake Comparator, Python, SymPy, C++ and GMP."
+      prompting_notes: >-
+        Amos Poznanski directed the research and requested an adversarial
+        proof audit, Lean verification and submission preparation.
+  notes: >-
+    Codex developed the proofs, verification code and exposition using prior
+    project material and further analysis. The initial symbolic experiments
+    motivated the problem. No trained ranking enters the proofs.
+fidelity:
+  divergences: >-
+    Results are stated over linearly ordered fields of characteristic zero.
+    Rescaling results assume existence of inverse square roots of positive
+    elements, valid over the reals. The row coefficients are explicit inputs.
+    The formalization does not derive the differential equations or prove
+    the full measurement counts. The continuum chart checks, four-body force
+    reductions, compactness, parity and finite six-body enumeration have
+    separate written or computational proofs. See VERIFICATION.md.
+review:
+  status: self-assessed
+  notes: >-
+    Internal AI-assisted adversarial verification, exact computations and
+    local kernel checks. No independent human review or registry decision.
+    The local host could not start the Comparator sandbox.
+alignment:
+  namespace: CentralLine
+  statements:
+    - source: "CentralLines.pdf, Section 3.3"
+      lean: CentralLine.endpointDeletion
+      module: Solution
+      status: proved
+      note: "The two mass moments determine the missing extreme entry and the common value on all remaining sites."
+    - source: "CentralLines.pdf, Section 4.1"
+      lean: CentralLine.normalForm
+      module: Solution
+      status: proved
+      note: "A nonrotating common solution lies in the prescribed direction and its scale satisfies the common-value identity."
+    - source: "CentralLines.pdf, Section 4.1"
+      lean: CentralLine.levelTest
+      module: Solution
+      status: proved
+      note: "A regular pair admits a rival exactly when the test polynomial is positive."
+    - source: "CentralLines.pdf, Section 4.1"
+      lean: CentralLine.cappedPair
+      module: Solution
+      status: proved
+      note: "With arbitrary linear velocity coordinates, a rival obeying the inclusive squared cap exists exactly when all cleared inequalities and the positivity test hold."
+    - source: "CentralLines.pdf, Section 4.1"
+      lean: CentralLine.cutTest
+      module: Solution
+      status: proved
+      note: "For a square and a general form, the rival is absent exactly when the latter vanishes on the null line of the former."
+    - source: "CentralLines.pdf, Section 4.1"
+      lean: CentralLine.exceptionalMass
+      module: Solution
+      status: proved
+      note: "The outer acceleration relation turns the left null cut into the first exceptional mass equation."
+    - source: "CentralLines.pdf, Section 5"
+      lean: CentralLine.symmetricClassification
+      module: Solution
+      status: proved
+      note: "Among the six symmetric quadratics some regular pair excludes every rival exactly when three times the middle mass equals one."
+    - source: "CentralLines.pdf, Section 6"
+      lean: CentralLine.escapeEstimate
+      module: Solution
+      status: proved
+      note: "Small quadratic correction, nonvanishing linear slope and bounded output bound the free velocity component."
+    - source: "CentralLines.pdf, Section 7, Proposition 6"
+      lean: CentralLine.twoArms
+      module: Solution
+      status: proved
+      note: "Given the sign branches, the mixed negative value and positive affine slope leave precisely the aligned solutions as possibilities."
+    - source: "CentralLines.pdf, Section 7, Proposition 7"
+      lean: CentralLine.offsetObstruction
+      module: Solution
+      status: proved
+      note: "A simple coherent offset root yields a different root on that branch or a root on one of the three mixed branches."
+    - source: "CentralLines.pdf, Section 8"
+      lean: CentralLine.twoLevels
+      module: Solution
+      status: proved
+      note: "Two distinct positive common values on one affine chart give a noncoherent level-one solution for homogeneous quadratics."
+    - source: "CentralLines.pdf, Section 3, Lemma 3"
+      lean: CentralLine.star_term
+      module: Solution
+      status: proved
+      note: "The single-flip change simplifies to the star formula for an inverse-power force."
+    - source: "CentralLines.pdf, Section 3, Lemma 3"
+      lean: CentralLine.strict_term
+      module: Solution
+      status: proved
+      note: "The signed change is strictly negative under the exterior-site inequalities."
+    - source: "CentralLines.pdf, Section 3, Lemma 3"
+      lean: CentralLine.no_flip
+      module: Solution
+      status: proved
+      note: "A vanishing sum of nonpositive contributions forces every contribution to vanish."
+    - source: "CentralLines.pdf, Section 3.2"
+      lean: CentralLine.axial_branch
+      module: Solution
+      status: proved
+      note: "The limiting fourth row reduces to the negative axial comparison when connected seconds vanish."
+    - source: "CentralLines.pdf, Section 5"
+      lean: CentralLine.gap_adj
+      module: Solution
+      status: proved
+      note: "In the normalized gap and adjacent-fourth case, the two rival coordinates lie in the stated intervals."
+    - source: "CentralLines.pdf, Section 5"
+      lean: CentralLine.chord_adj
+      module: Solution
+      status: proved
+      note: "For the chord second and adjacent fourth, the offset has magnitude at most two."
+    - source: "CentralLines.pdf, Section 5"
+      lean: CentralLine.fourths
+      module: Solution
+      status: proved
+      note: "The normalized outer and adjacent fourths force squared coordinates at most four and one."
+    - source: "CentralLines.pdf, Section 5"
+      lean: CentralLine.low
+      module: Solution
+      status: proved
+      note: "The second numerator strictly beats the comparison bound on the lower side of the pole."
+    - source: "CentralLines.pdf, Section 5"
+      lean: CentralLine.high
+      module: Solution
+      status: proved
+      note: "The first numerator strictly beats the comparison bound on the upper side of the pole."

@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CentralLine.endpointDeletion",
+    "CentralLine.normalForm",
+    "CentralLine.levelTest",
+    "CentralLine.cappedPair",
+    "CentralLine.cutTest",
+    "CentralLine.exceptionalMass",
+    "CentralLine.symmetricClassification",
+    "CentralLine.escapeEstimate",
+    "CentralLine.twoArms",
+    "CentralLine.offsetObstruction",
+    "CentralLine.twoLevels",
+    "CentralLine.star_term",
+    "CentralLine.strict_term",
+    "CentralLine.no_flip",
+    "CentralLine.axial_branch",
+    "CentralLine.gap_adj",
+    "CentralLine.chord_adj",
+    "CentralLine.fourths",
+    "CentralLine.low",
+    "CentralLine.high"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

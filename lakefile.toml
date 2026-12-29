@@ -1,0 +1,7 @@
+name = "centralLine"
+version = "1.0.0"
+defaultTargets = ["CentralLine"]
+
+[[lean_lib]]
+name = "CentralLine"
+roots = ["Solution", "Challenge"]
